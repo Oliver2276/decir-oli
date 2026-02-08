@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>OLI escucha su nombre</title>
+
+<style>
+  body {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #111;
+    position: relative;
+    color: white;
+    font-family: sans-serif;
+  }
+
+  img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 80px; /* chiquito */
+    transform: translate(-50%, -50%);
+    user-select: none;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  button {
+    position: fixed;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    background: #00ff88;
+    cursor: pointer;
+  }
+
+  .info {
+    position: fixed;
+    bottom: 20px;
+    width: 100%;
+    text-align: center;
+    font-size: 14px;
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+
+<img src="OLI.jpg" id="oli" alt="OLI">
+
+<button id="grabar">🎤 Grabar</button>
+<div class="info">Decí “OLI” en voz alta</div>
+
+<script>
+  const img = document.getElementById("oli");
+  const btn = document.getElementById("grabar");
+
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Tu navegador no soporta reconocimiento de voz 😕");
+  } else {
+    const recognition = new SpeechRecognition();
+    recognition.lang = "es-ES";
+    recognition.continuous = true;
+    recognition.interimResults = false;
+
+    recognition.onresult = (event) => {
+      const text =
+        event.results[event.results.length - 1][0]
+          .transcript
+          .toLowerCase();
+
+      console.log("Escuchó:", text);
+
+      if (text.includes("oli")) {
+        img.style.opacity = "0"; // 👻 desaparece
+      }
+    };
+
+    btn.onclick = () => {
+      recognition.start();
+      btn.textContent = "🎙️ Escuchando...";
+      btn.disabled = true;
+    };
+  }
+</script>
+
+</body>
+</html>
